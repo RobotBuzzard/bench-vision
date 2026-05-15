@@ -1,0 +1,16 @@
+# HTTP — uvicorn workers behind FastAPI handlers
+fastapi==0.111.1
+uvicorn[standard]==0.30.3
+
+# Async MQTT — wraps paho-mqtt with asyncio semantics
+aiomqtt==2.3.0
+
+# Prometheus metrics over /metrics
+prometheus-client==0.20.0
+
+# Structured JSON logs to stdout (systemd captures into journal)
+python-json-logger==2.0.7
+
+# NB: PyGObject (gi) and gst-python live in apt as python3-gi /
+# python3-gst-1.0; the venv is created with --system-site-packages
+# so these system bindings are visible to the venv interpreter.
