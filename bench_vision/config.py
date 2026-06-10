@@ -45,6 +45,11 @@ class CamConfig:
     framerate: int
     jpeg_quality: int
     stall_timeout_s: float
+    # Raw nvarguscamerasrc properties appended to the source element, e.g.
+    # "exposurecompensation=-2 wbmode=1". Lets exposure/WB be tuned from
+    # the env without code changes (the LCD on the bench clips under pure
+    # auto-exposure — the scene around it is much darker).
+    argus_props: str
 
 
 @dataclass(frozen=True)
@@ -89,6 +94,7 @@ class Config:
                 framerate=_env_int("CAM_FRAMERATE", 30),
                 jpeg_quality=_env_int("CAM_JPEG_QUALITY", 80),
                 stall_timeout_s=_env_float("CAM_STALL_TIMEOUT_S", 3.0),
+                argus_props=_env("CAM_ARGUS_PROPS", ""),
             ),
             mqtt=MqttConfig(
                 host=_env("MQTT_HOST", ""),

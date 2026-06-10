@@ -40,6 +40,7 @@ class Pipeline:
         framerate: int,
         jpeg_quality: int,
         stall_timeout_s: float,
+        argus_props: str = "",
     ) -> None:
         self.sensor_id = sensor_id
         self.width = width
@@ -47,6 +48,7 @@ class Pipeline:
         self.framerate = framerate
         self.jpeg_quality = jpeg_quality
         self.stall_timeout_s = stall_timeout_s
+        self.argus_props = argus_props.strip()
 
         self._lock = threading.Lock()
         self._latest: FrameInfo | None = None
@@ -140,7 +142,8 @@ class Pipeline:
         # the appsink always hand us the most recent frame even if a
         # consumer is slow.
         desc = (
-            f"nvarguscamerasrc sensor-id={self.sensor_id} ! "
+            f"nvarguscamerasrc sensor-id={self.sensor_id}"
+            f"{' ' + self.argus_props if self.argus_props else ''} ! "
             f"video/x-raw(memory:NVMM),"
             f"width={self.width},height={self.height},"
             f"format=NV12,framerate={self.framerate}/1 ! "
