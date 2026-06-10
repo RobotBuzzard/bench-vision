@@ -209,11 +209,21 @@ class Pipeline:
             time.sleep(0.5)
             with self._lock:
                 latest = self._latest
+            now = time.monotonic()
             if latest is None:
-                # Still waiting for the first frame; give startup more
-                # time before bouncing.
+                # No first frame yet. If startup is taking longer than
+                # stall_timeout_s the pipeline is stuck (Argus failed
+                # to open the sensor) — bounce it rather than looping
+                # forever. Use 2× timeout to allow for normal start lag.
+                if now - self._started_at > self.stall_timeout_s * 2:
+                    log.warning(
+                        "watchdog: no first frame after %.1fs — restarting",
+                        now - self._started_at,
+                    )
+                    self._restart_pipeline()
+                    time.sleep(2.0)
                 continue
-            age = time.monotonic() - latest.captured_at
+            age = now - latest.captured_at
             if age > self.stall_timeout_s:
                 log.warning("watchdog: no frame for %.1fs — restarting", age)
                 self._restart_pipeline()
