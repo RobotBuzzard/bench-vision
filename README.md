@@ -114,3 +114,19 @@ Override the host with `JETSON_HOST=...` on the make command line if needed.
 The pipeline only runs on a Jetson with `nvarguscamerasrc` available — it can't be exercised on a regular dev machine. Use `make logs` and the `/healthz` + `/metrics` endpoints for visibility.
 
 For a non-Jetson dev environment to exercise the HTTP handlers in isolation, swap `pipeline.py` for a stub that returns a static JPEG (not currently included; add when needed).
+
+
+## Camera tuning (CAM_ARGUS_PROPS)
+
+Raw nvarguscamerasrc properties appended to the source element via
+`CAM_ARGUS_PROPS` in /etc/bench-vision.env (added 2026-06-10).
+
+Current setting pins exposure so the KegWasher LCD renders color-accurately
+and identically regardless of screen content or room light (auto-exposure
+metered the dark bench and blew out the panel):
+
+    CAM_ARGUS_PROPS='exposuretimerange="12000000 12000000" gainrange="1 1" ispdigitalgainrange="1 1"'
+
+Measured: 12 ms / gain 1 -> 0.5% screen-pixel clipping (16 ms -> 5%, washes
+the greens; 8 ms -> 0.1% but surroundings near-black). White balance left on
+auto. Remove the var to return to full auto-exposure.
