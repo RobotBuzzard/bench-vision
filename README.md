@@ -130,3 +130,11 @@ metered the dark bench and blew out the panel):
 Measured: 12 ms / gain 1 -> 0.5% screen-pixel clipping (16 ms -> 5%, washes
 the greens; 8 ms -> 0.1% but surroundings near-black). White balance left on
 auto. Remove the var to return to full auto-exposure.
+
+## Image rotation (CAM_ROTATE)
+
+`CAM_ROTATE` in /etc/bench-vision.env (0, 90, 180 or 270, degrees clockwise;
+default 0 = off). Implemented as an `nvvidconv flip-method=` stage on the GPU
+before `nvjpegenc`, so `/snapshot.jpg`, `/stream.mjpg` and the index page all
+carry the rotated image. 90 and 270 give 1080x1920 output. To undo: set
+`CAM_ROTATE=0` (or remove the line) and `sudo systemctl restart bench-vision`.

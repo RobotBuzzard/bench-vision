@@ -24,6 +24,10 @@ from gi.repository import GLib, Gst  # noqa: E402
 log = logging.getLogger(__name__)
 
 
+# degrees clockwise -> nvvidconv flip-method (1 is counterclockwise 90, 3 clockwise 90)
+_FLIP_METHOD = {0: 0, 90: 3, 180: 2, 270: 1}
+
+
 @dataclass
 class FrameInfo:
     jpeg: bytes
@@ -41,6 +45,7 @@ class Pipeline:
         jpeg_quality: int,
         stall_timeout_s: float,
         argus_props: str = "",
+        rotate: int = 0,
     ) -> None:
         self.sensor_id = sensor_id
         self.width = width
@@ -49,6 +54,9 @@ class Pipeline:
         self.jpeg_quality = jpeg_quality
         self.stall_timeout_s = stall_timeout_s
         self.argus_props = argus_props.strip()
+        if rotate not in _FLIP_METHOD:
+            raise ValueError(f"CAM_ROTATE must be 0, 90, 180 or 270, got {rotate}")
+        self.rotate = rotate
 
         self._lock = threading.Lock()
         self._latest: FrameInfo | None = None
@@ -88,6 +96,7 @@ class Pipeline:
                 "height": self.height,
                 "framerate": self.framerate,
                 "jpeg_quality": self.jpeg_quality,
+                "rotate": self.rotate,
             },
         )
 
@@ -141,12 +150,19 @@ class Pipeline:
         # work per frame). max-buffers=1 + drop=true + sync=false makes
         # the appsink always hand us the most recent frame even if a
         # consumer is slow.
+        rotate_stage = (
+            f"nvvidconv flip-method={_FLIP_METHOD[self.rotate]} ! "
+            f"video/x-raw(memory:NVMM),format=NV12 ! "
+            if self.rotate
+            else ""
+        )
         desc = (
             f"nvarguscamerasrc sensor-id={self.sensor_id}"
             f"{' ' + self.argus_props if self.argus_props else ''} ! "
             f"video/x-raw(memory:NVMM),"
             f"width={self.width},height={self.height},"
             f"format=NV12,framerate={self.framerate}/1 ! "
+            f"{rotate_stage}"
             f"nvjpegenc quality={self.jpeg_quality} ! "
             f"image/jpeg ! "
             f"appsink name=jpegsink emit-signals=true "

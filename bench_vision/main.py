@@ -51,6 +51,7 @@ async def _amain() -> None:
         jpeg_quality=config.cam.jpeg_quality,
         stall_timeout_s=config.cam.stall_timeout_s,
         argus_props=config.cam.argus_props,
+        rotate=config.cam.rotate,
     )
     pipeline.start()
 
